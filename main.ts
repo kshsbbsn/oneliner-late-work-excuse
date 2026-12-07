@@ -51,10 +51,20 @@ function validateLine(line: string): void {
   if (line.trim().length === 0) {
     throw new Error("entry line must not be blank or only whitespace");
   }
+  if (line !== line.trim()) {
+    // The gate counts every character, so edge whitespace would ship
+    // as part of the entry; catch it here instead of at the scorer.
+    throw new Error("entry line must not have leading or trailing whitespace");
+  }
   if (line.length > MAX_CHARS) {
     throw new Error(
       `entry line is ${line.length} characters, over the ${MAX_CHARS} cap`,
     );
+  }
+  if (!line.startsWith(OPENER)) {
+    // The apology is the scene-setter: without it the line stops
+    // being an excuse and becomes a bare complaint about a lock.
+    throw new Error("entry line must open with the apology");
   }
   if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry line must be a single line (no line breaks)");
